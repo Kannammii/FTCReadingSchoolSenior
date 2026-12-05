@@ -89,14 +89,37 @@ public class REVStarterBotJava2026 extends LinearOpMode {
    * This function contains the code for the arcade drive controls.
    */
   private void arcadeDrive() {
-    float x;
-    float y;
+    double x = -gamepad1.left_stick_x;
+    double y = -gamepad1.left_stick_y;
 
-    // Arcade Drive on left stick
-    x = gamepad1.left_stick_x;
-    y = -gamepad1.left_stick_y;
-    leftDrive.setPower(y + x);
-    rightDrive.setPower(y - x);
+    // Joystick deadzone
+    if (Math.abs(x) < 0.1) x = 0;
+    if (Math.abs(y) < 0.05) y = 0;
+
+    double leftPower = y + x;
+    double rightPower = y - x;
+
+    // Normalisation
+    double max = Math.max(1.0,
+            Math.max(Math.abs(leftPower),
+                    Math.abs(rightPower)));
+
+    leftPower /= max;
+    rightPower /= max;
+
+    // Motor calibration
+    double leftTrim = 1.0;
+    double rightTrim = 1.0;
+
+    // Precision driving mode
+    double speed = 1.0;
+
+    if (gamepad1.left_trigger > 0.5) {
+      speed = 0.35;
+    }
+
+    leftDrive.setPower(leftPower * leftTrim * speed);
+    rightDrive.setPower(rightPower * rightTrim * speed);
   }
   /**
    * Controls for the flywheel - manual and auto sequence
