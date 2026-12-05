@@ -126,28 +126,30 @@ public class REVStarterBotJava2026 extends LinearOpMode {
    * This function contains the controls for the flywheel system.
    */
   private void flywheelControls() {
+    double feederPower = 0;
+
     if (gamepad1.triangle) {
-      // Manual control for flywheel motor
+      // Spin up without feeding.
       ((DcMotorEx) flywheel).setVelocity(targetVelocity);
     } else if (gamepad1.square) {
-      // Reverse flywheel
       flywheel.setPower(-0.55);
     } else if (gamepad1.left_bumper) {
-      ((DcMotorEx) flywheel).setVelocity(targetVelocity);
-      // Auto feed into flywheel if within a set velocity range
-      if (((DcMotorEx) flywheel).getVelocity() >= targetVelocity - 20 && ((DcMotorEx) flywheel).getVelocity() <= targetVelocity + 20) {
-        crServo.setPower(1);
+      DcMotorEx flywheelMotor = (DcMotorEx) flywheel;
+      flywheelMotor.setVelocity(targetVelocity);
+      double velocity = flywheelMotor.getVelocity();
+      if (Math.abs(velocity - targetVelocity) <= 20) {
+        feederPower = 1;
       }
-    } else if (gamepad1.dpad_up) {
-      // Manual control for feeder servo
-      crServo.setPower(1);
-    } else if (gamepad1.dpad_down) {
-      // Reverse feeder
-      crServo.setPower(-1);
     } else {
-      // Turn off servo and motor when gamepad is not active
+      // Manual feeding and idle both cut flywheel power.
       flywheel.setPower(0);
-      crServo.setPower(0);
+      if (gamepad1.dpad_up) {
+        feederPower = 1;
+      } else if (gamepad1.dpad_down) {
+        feederPower = -1;
+      }
     }
+
+    crServo.setPower(feederPower);
   }
 }
